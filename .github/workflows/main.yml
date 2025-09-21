@@ -1,0 +1,74 @@
+name: "⚡ EnigMano Ubuntu 128 Cores Deployment"
+
+on:
+  workflow_dispatch:
+    inputs:
+      INSTANCE:
+        description: "Instance number to deploy (e.g., 1, 2, 3...)"
+        required: true
+        default: "1"
+
+jobs:
+  deploy-enigmano:
+    name: "🚀 Deploy EnigMano Instance ${{ github.event.inputs.INSTANCE }}"
+    runs-on: ubuntu-latest
+
+    env:
+      INSTANCE_ID: ${{ github.event.inputs.INSTANCE }}
+      SECRET_SHAHZAIB: ${{ secrets.SECRET_SHAHZAIB }}
+      NGROK_SHAHZAIB: ${{ secrets.NGROK_SHAHZAIB }}
+      REPO: ${{ github.repository }}
+      WORKFLOW_FILE: "enigmano-ubuntu-128-Cores.yml"
+      DEPLOYMENT_ID: ${{ github.run_id }}
+
+    steps:
+      - name: 📌 Deployment Parameters
+        shell: bash
+        run: |
+          prevInstance=$((INSTANCE_ID - 1))
+          echo "==============================================="
+          echo "🔹 EnigMano Instance        : $INSTANCE_ID"
+          echo "🔢 Previous Instance        : $prevInstance"
+          echo "📦 GitHub Repository        : $REPO"
+          echo "🔁 Deployment Workflow      : $WORKFLOW_FILE"
+          echo "🆔 Deployment ID            : $DEPLOYMENT_ID"
+          echo "==============================================="
+
+      - name: 🔐 Validate Secrets
+        shell: bash
+        run: |
+          if [ -z "$SECRET_SHAHZAIB" ]; then
+            echo "❌ Missing GitHub Secret: SECRET_SHAHZAIB"
+            exit 1
+          fi
+          if [ -z "$NGROK_SHAHZAIB" ]; then
+            echo "❌ Missing Ngrok Auth Token: NGROK_SHAHZAIB"
+            exit 1
+          fi
+          echo "✅ All required secrets validated successfully"
+
+      - name: 📥 Download EnigMano-Instance.sh
+        shell: bash
+        run: |
+          url="https://gitlab.com/Shahzaib-YT/enigmano-windows-11-with-sound/-/raw/main/EnigMano-Instance.ps1"
+          echo "🌐 Downloading EnigMano-Instance.ps1..."
+          curl -sSL "$url" -o "EnigMano-Instance.ps1"
+          if [ ! -f "./EnigMano-Instance.ps1" ]; then
+            echo "❌ Failed to download EnigMano-Instance.ps1"
+            exit 1
+          fi
+          echo "✅ EnigMano-Instance.ps1 downloaded successfully"
+
+      - name: ⚔️ Execute EnigMano Instance Script
+        shell: pwsh
+        run: |
+          Write-Host "🚦 Initiating EnigMano-Instance.ps1"
+          powershell.exe -ExecutionPolicy Bypass -File ".\EnigMano-Instance.ps1"
+
+      - name: 💠 Final Status
+        if: always()
+        shell: bash
+        run: |
+          echo "✅ EnigMano Instance $INSTANCE_ID completed execution."
+          echo "🔋 Powered by: SHAHZAIB-YT"
+          echo "🏁 EnigMano deployment executed with tactical precision."
